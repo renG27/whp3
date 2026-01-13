@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rack_quick_move_form" model="ir.ui.view">
+        <field name="name">rack.quick.move.form</field>
+        <field name="model">rack.quick.move</field>
+        <field name="arch" type="xml">
+            <form string="Quick Move">
+                <header>
+                    <button name="action_submit" string="Submit Request" type="object" 
+                            class="oe_highlight" states="draft" icon="fa-paper-plane"/>
+
+                    <button name="action_approve" string="Approve &amp; Validate" type="object" 
+                            class="btn-success" states="approval" icon="fa-check" 
+                            groups="stock.group_stock_manager"/>
+
+                    <button name="action_cancel" string="Cancel" type="object" 
+                            states="draft,approval" confirm="Cancel this request?"/>
+                    
+                    <button name="action_draft" string="Reset to Draft" type="object" 
+                            states="cancel" class="btn-secondary"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approval,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="move_type" readonly="1"/>
+                            <field name="renter_id" attrs="{'readonly': [('state','!=','draft')]}"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                        </group>
+                    </group>
+
+                    <field name="line_ids" attrs="{'readonly': [('state','!=','draft')]}">
+                        <tree editable="bottom">
+                            <field name="product_id" options="{'no_create': True}" width="25%"/>
+                            
+                            <field name="location_id" string="From Bin"
+                                   options="{'no_create': True}"
+                                   domain="[('x_is_bin', '=', parent.move_type == 'internal'), ('x_bin_renter_id', '=', parent.renter_id)]"
+                                   attrs="{'readonly': [('parent.move_type', '=', 'docking')]}" width="20%"/>
+                            
+                            <field name="qty_available" string="Avail" readonly="1" optional="show" width="10%"/>
+                            
+                            <field name="location_dest_id" string="To Bin"
+                                   options="{'no_create': True}"
+                                   domain="[('x_is_bin', '=', True), ('x_bin_renter_id', '=', parent.renter_id)]" width="20%"/>
+                            
+                            <field name="dest_free_space" string="Free" readonly="1" optional="show" width="10%"
+                                   decoration-danger="qty > dest_free_space"/>
+                            
+                            <field name="qty" sum="Total" style="font-weight: bold;" width="15%"
+                                   decoration-danger="qty > qty_available or qty > dest_free_space"/>
+                        </tree>
+                    </field>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_rack_quick_move_tree" model="ir.ui.view">
+        <field name="name">rack.quick.move.tree</field>
+        <field name="model">rack.quick.move</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'done'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="move_type"/>
+                <field name="renter_id"/>
+                <field name="state" widget="badge" 
+                       decoration-danger="state == 'approval'" 
+                       decoration-success="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_docking_putaway" model="ir.actions.act_window">
+        <field name="name">Docking Putaway</field>
+        <field name="res_model">rack.quick.move</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('move_type', '=', 'docking')]</field>
+        <field name="context">{'default_move_type': 'docking'}</field>
+    </record>
+
+    <record id="action_rack_transfer" model="ir.actions.act_window">
+        <field name="name">Rack Internal Transfer</field>
+        <field name="res_model">rack.quick.move</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('move_type', '=', 'internal')]</field>
+        <field name="context">{'default_move_type': 'internal'}</field>
+    </record>
+</odoo>

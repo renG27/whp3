@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_placement_batch" model="ir.actions.report">
+        <field name="name">Placement Work Order</field>
+        <field name="model">rack.placement.batch</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">wh_3pl_management.report_placement_batch_template</field>
+        <field name="report_file">wh_3pl_management.report_placement_batch_template</field>
+        <field name="print_report_name">'Placement - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_rack_placement_batch"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_placement_batch_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Placement Order: <span t-field="o.name"/></h2>
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <strong>Renter:</strong> <span t-field="o.renter_id"/><br/>
+                                <strong>Date:</strong> <span t-field="o.date"/>
+                            </div>
+                            <div class="col-6 text-right">
+                                <strong>Status:</strong> <span t-field="o.state"/>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Qty Plan</th>
+                                    <th>Suggested Bin</th>
+                                    <th>Actual Bin (Isi Manual)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.product_id"/></td>
+                                    <td><span t-field="line.qty_to_place"/> <span t-field="line.uom_id"/></td>
+                                    <td>
+                                        <strong><span t-field="line.suggested_bin_id"/></strong>
+                                    </td>
+                                    <td style="border-bottom: 1px solid #000; height: 30px;">
+                                        <span t-if="line.actual_bin_id" t-field="line.actual_bin_id"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="row mt-4">
+                            <div class="col-4">
+                                <p>Operator Signature:</p>
+                                <br/><br/>__________________
+                            </div>
+                            <div class="col-4">
+                            </div>
+                            <div class="col-4 text-right">
+                                <p>Supervisor Approval:</p>
+                                <br/><br/>__________________
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

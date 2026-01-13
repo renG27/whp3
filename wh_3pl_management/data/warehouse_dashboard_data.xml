@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Kartu 1: Placement (Inbound) - Kuning -->
+        <record id="card_placement_batches" model="wh.3pl.dashboard">
+            <field name="name">Inbound Planning</field>
+            <field name="card_type">placement</field>
+            <field name="color">3</field>
+        </record>
+
+        <!-- Kartu 2: Picking (Outbound) - Merah/Pink (BARU) -->
+        <record id="card_picking_guideline" model="wh.3pl.dashboard">
+            <field name="name">Outbound Strategy</field>
+            <field name="card_type">picking</field>
+            <field name="color">1</field> 
+        </record>
+
+        <!-- Kartu 3: Docking (Cleanup) - Biru -->
+        <record id="card_docking_putaway" model="wh.3pl.dashboard">
+            <field name="name">Docking Cleanup</field>
+            <field name="card_type">docking</field>
+            <field name="color">4</field>
+        </record>
+
+        <!-- Kartu 4: Transfer (Housekeeping) - Oranye -->
+        <record id="card_internal_transfer" model="wh.3pl.dashboard">
+            <field name="name">Internal Housekeeping</field>
+            <field name="card_type">internal</field>
+            <field name="color">2</field>
+        </record>
+    </data>
+</odoo>

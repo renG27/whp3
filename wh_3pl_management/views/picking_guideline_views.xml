@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================ -->
+    <!-- 1. TREE VIEW (Daftar Dokumen Picking) -->
+    <!-- ============================================ -->
+    <record id="view_picking_guideline_tree" model="ir.ui.view">
+        <field name="name">picking.guideline.tree</field>
+        <field name="model">picking.guideline</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'done'" decoration-info="state == 'process'" decoration-danger="state == 'validation'">
+                <field name="name"/>
+                <field name="renter_id"/>
+                <field name="partner_id" string="Customer"/>
+                <!-- Info Induk (Backorder dari siapa?) -->
+                <field name="backorder_id" optional="hide"/> 
+                <field name="date"/>
+                <field name="state" widget="badge" 
+                       decoration-success="state == 'done'" 
+                       decoration-warning="state == 'process'" 
+                       decoration-danger="state == 'validation'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ============================================ -->
+    <!-- 2. FORM VIEW (Layar Kerja Utama) -->
+    <!-- ============================================ -->
+    <record id="view_picking_guideline_form" model="ir.ui.view">
+        <field name="name">picking.guideline.form</field>
+        <field name="model">picking.guideline</field>
+        <field name="arch" type="xml">
+            <form string="Picking Guideline">
+                <header>
+                    <!-- Tombol 1: Generate (Admin) -->
+                    <button name="action_generate_guideline" string="GENERATE PROPOSAL" type="object" 
+                            class="oe_highlight" states="draft" icon="fa-cogs"/>
+                    
+                    <!-- Tombol 2: Submit (Picker) -->
+                    <button name="action_submit" string="SUBMIT FOR VALIDATION" type="object" 
+                            class="oe_highlight" states="process" icon="fa-check-square-o"/>
+                    
+                    <!-- Tombol 3: Approve (Manager) -->
+                    <button name="action_approve" string="APPROVE &amp; CREATE DO" type="object" 
+                            class="btn-success" states="validation" icon="fa-truck" 
+                            groups="stock.group_stock_manager"
+                            confirm="This will create Delivery Order for Found Items and Backorder for Missing Items. Proceed?"/>
+                    
+                    <!-- Tombol 4: Cancel & Draft -->
+                    <button name="action_cancel" string="Cancel" type="object" states="draft,process,validation"/>
+                    <button name="action_generate_guideline" string="Re-Generate" type="object" states="process" 
+                            confirm="Re-calculating will reset current checklist. Continue?"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,process,validation,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <!-- Smart Button: Delivery Orders -->
+                        <button name="action_view_deliveries" type="object" class="oe_stat_button" icon="fa-truck"
+                                attrs="{'invisible': [('delivery_count', '=', 0)]}">
+                            <field name="delivery_count" widget="statinfo" string="Deliveries"/>
+                        </button>
+                        
+                        <!-- Smart Button: Backorders (Anak) -->
+                        <button name="action_view_backorders" type="object" class="oe_stat_button" icon="fa-files-o"
+                                attrs="{'invisible': [('backorder_count', '=', 0)]}">
+                            <field name="backorder_count" widget="statinfo" string="Backorders"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="renter_id" attrs="{'readonly': [('state','!=','draft')]}"/>
+                            <field name="partner_id" attrs="{'readonly': [('state','!=','draft')]}"/>
+                        </group>
+                        <group>
+                            <field name="date" attrs="{'readonly': [('state','!=','draft')]}"/>
+                            <!-- Info Dokumen Induk (Jika ini Backorder) -->
+                            <field name="backorder_id" attrs="{'invisible': [('backorder_id', '=', False)]}" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- TAB 1: PLANNING (Demand & Fulfillment) -->
+                        <page string="Planning (Demand)" name="page_demand">
+                            <field name="demand_line_ids" attrs="{'readonly': [('state','!=','draft')]}">
+                                <!-- Decoration Danger: Baris jadi MERAH otomatis jika Shortage atau Ada Missing -->
+                                <tree editable="bottom" decoration-danger="is_shortage == True or qty_missing > 0">
+                                    <field name="product_id"/>
+                                    <field name="qty_needed" sum="Total Needed"/>
+                                    
+                                    <!-- INFO FULFILLMENT -->
+                                    <field name="qty_found" sum="Total Found" readonly="1" optional="show"/>
+                                    <field name="qty_missing" sum="Total Missing" readonly="1" optional="show"
+                                           decoration-danger="qty_missing > 0" decoration-bf="qty_missing > 0"/>
+                                    
+                                    <!-- Info Smart Check -->
+                                    <field name="qty_available_stock" readonly="1" optional="hide"/>
+                                    <field name="is_shortage" invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <!-- TAB 2: EXECUTION (Checklist Picker) -->
+                        <page string="Picker Checklist (FIFO)" name="page_detail" attrs="{'invisible': [('state','=','draft')]}">
+                            <field name="detail_line_ids" attrs="{'readonly': [('state','in',['done','cancel'])]}">
+                                <tree editable="bottom" create="false" delete="false" 
+                                      decoration-success="is_checked == True" 
+                                      decoration-warning="is_deviated == True">
+                                    
+                                    <field name="product_id" readonly="1" width="25%"/>
+                                    <!-- Info Umur Stok -->
+                                    <field name="lot_id" optional="show"/>
+                                    <field name="date_in" widget="date" optional="show" width="10%"/>
+                                    
+                                    <!-- Lokasi -->
+                                    <field name="suggested_bin_id" width="15%"/>
+                                    
+                                    <field name="actual_bin_id" 
+                                           domain="[('x_is_bin','=',True), ('x_bin_renter_id','=',parent.renter_id)]" 
+                                           attrs="{'readonly': [('parent.state', '!=', 'process')]}" width="15%"/>
+                                    
+                                    <field name="qty_to_pick" sum="Total Pick" width="10%"/>
+                                    
+                                    <!-- Checkbox -->
+                                    <field name="is_checked" widget="boolean_toggle" 
+                                           attrs="{'readonly': [('parent.state', '!=', 'process')]}" width="10%"/>
+                                    
+                                    <!-- Deviasi -->
+                                    <field name="is_deviated" invisible="1"/>
+                                    <field name="reason" attrs="{'required': [('is_deviated', '=', True)], 'readonly': [('parent.state', '!=', 'process')]}" 
+                                           placeholder="Why change bin?" width="15%"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================ -->
+    <!-- 3. ACTION & MENU -->
+    <!-- ============================================ -->
+    <record id="action_picking_guideline" model="ir.actions.act_window">
+        <field name="name">Picking Guidelines</field>
+        <field name="res_model">picking.guideline</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Picking Plan (FIFO Strategy)
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <record id="action_open_quant_history_dynamic" model="ir.actions.server">
+        <field name="name">Check Move History</field>
+        <field name="model_id" ref="stock.model_stock_quant"/>
+        <field name="state">code</field>
+        <field name="code">
+quant = model.browse(env.context.get('active_id'))
+
+# 1. Ambil Domain
+action_data = quant.action_view_stock_moves()
+domain = action_data.get('domain', [])
+
+# 2. Siapkan View ID
+tree_view_id = env.ref('stock.view_move_line_tree').id
+form_view_id = env.ref('stock.view_move_line_form').id
+
+# 3. Return Action (GUNAKAN 'views', BUKAN 'view_id')
+action = {
+    'type': 'ir.actions.act_window',
+    'name': 'Product Move History (In and Out)',
+    'res_model': 'stock.move.line',
+    'view_mode': 'tree,form',
+    # Format views: [(ID_Tree, 'tree'), (ID_Form, 'form')]
+    'views': [(tree_view_id, 'tree'), (form_view_id, 'form')],
+    'domain': domain,
+    'target': 'current',
+    'context': {'create': 0, 'edit': 0}
+}
+        </field>
+    </record>
+    <menuitem id="menu_3pl_app_root" 
+              name="Warehouse Management" 
+              web_icon="wh_3pl_management,static/description/icon.png" 
+              sequence="10"/>
+
+    <menuitem id="menu_3pl_dashboard"
+              name="Dashboard"
+              parent="menu_3pl_app_root"
+              action="action_wh_3pl_dashboard"
+              sequence="1"/>
+
+    <menuitem id="menu_3pl_operations" 
+              name="Operations" 
+              parent="menu_3pl_app_root" 
+              sequence="10"/>
+
+        <menuitem id="menu_op_placement" 
+                  name="Placement Batches" 
+                  parent="menu_3pl_operations" 
+                  action="action_rack_placement_batch" 
+                  sequence="1"/>
+
+        <menuitem id="menu_op_docking" 
+                  name="Docking Putaway" 
+                  parent="menu_3pl_operations" 
+                  action="action_docking_putaway" 
+                  sequence="2"/>
+
+        <menuitem id="menu_op_transfer" 
+                  name="Rack Transfers" 
+                  parent="menu_3pl_operations" 
+                  action="action_rack_transfer" 
+                  sequence="3"/>
+
+    <menuitem id="menu_3pl_master" 
+              name="Master Data" 
+              parent="menu_3pl_app_root" 
+              sequence="20"/>
+
+        <menuitem id="menu_master_renter" 
+                  name="Renters" 
+                  parent="menu_3pl_master" 
+                  action="action_warehouse_renter" 
+                  sequence="1"/>
+
+        <menuitem id="menu_master_racks" 
+                  name="Racks &amp; Bins" 
+                  parent="menu_3pl_master" 
+                  action="stock.action_location_form" 
+                  sequence="2"/>
+        
+        <menuitem id="menu_master_config"
+                  name="Warehouse Config"
+                  parent="menu_3pl_master"
+                  action="stock.action_warehouse_form"
+                  sequence="99"
+                  groups="stock.group_stock_manager"/>
+
+    <menuitem id="menu_3pl_reporting" 
+              name="Reporting" 
+              parent="menu_3pl_app_root" 
+              sequence="30"/>
+
+        <menuitem id="menu_report_occupancy" 
+                  name="Occupancy Analysis" 
+                  parent="menu_3pl_reporting" 
+                  action="action_renter_occupancy_report" 
+                  sequence="1"/>
+      <menuitem id="menu_report_storage_wizard" 
+              name="Storage Availability (Dashboard)" 
+              parent="menu_3pl_reporting" 
+              action="action_storage_report_wizard" 
+              sequence="2"/>
+                  
+      <menuitem id="menu_op_guideline" 
+                  name="Picking Guidelines (FIFO)" 
+                  parent="menu_3pl_operations" 
+                  action="action_picking_guideline" 
+                  sequence="4"/>
+</odoo>

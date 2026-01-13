@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warehouse_renter_form" model="ir.ui.view">
+        <field name="name">warehouse.renter.form</field>
+        <field name="model">warehouse.renter</field>
+        <field name="arch" type="xml">
+            <form string="Renter Profile">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_racks" type="object" class="oe_stat_button" icon="fa-building-o">
+                            <field name="rented_rack_count" widget="statinfo" string="Rented Racks"/>
+                        </button>
+                        
+                        <button name="action_view_stock" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="total_stored_qty" widget="statinfo" string="Stored Items"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Renter Name"/>
+                        </h1>
+                        <h3>
+                            <field name="code"/>
+                        </h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_warehouse_renter" model="ir.actions.act_window">
+        <field name="name">Renters</field>
+        <field name="res_model">warehouse.renter</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

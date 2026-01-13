@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wh_3pl_dashboard_kanban" model="ir.ui.view">
+        <field name="name">wh.3pl.dashboard.kanban</field>
+        <field name="model">wh.3pl.dashboard</field>
+        <field name="arch" type="xml">
+            <kanban create="false" class="oe_background_grey o_kanban_dashboard o_emphasize_colors">
+                <field name="color"/>
+                <field name="name"/>
+                <field name="count_to_process"/>
+                <field name="count_waiting"/>
+                <field name="card_type"/>
+                
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="#{kanban_color(record.color.raw_value)} oe_kanban_global_click_edit oe_kanban_card oe_kanban_content">
+                            
+                            <!-- HEADER: Judul adalah LINK ke 'All' -->
+                            <div class="o_kanban_card_header">
+                                <div class="o_kanban_card_header_title">
+                                    <div class="o_primary">
+                                        <a name="action_open_all" type="object" class="oe_kanban_action oe_kanban_action_a">
+                                            <field name="name"/>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BODY: Tombol adalah LINK ke 'To Process' -->
+                            <div class="container o_kanban_card_content">
+                                <div class="row">
+                                    <div class="col-6 o_kanban_primary_left">
+                                        <button class="btn btn-primary" name="action_open_to_process" type="object">
+                                            <span><field name="count_to_process"/> TO PROCESS</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-6 o_kanban_primary_right">
+                                        <div t-if="record.count_waiting.raw_value > 0" class="row">
+                                            <div class="col-9">
+                                                <!-- Link Approval -->
+                                                <a name="action_open_approval" type="object" class="oe_kanban_stock_picking_type_list">
+                                                    Need Approval
+                                                </a>
+                                            </div>
+                                            <div class="col-3 text-right">
+                                                <field name="count_waiting"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ACTION DASHBOARD -->
+    <record id="action_wh_3pl_dashboard" model="ir.actions.act_window">
+        <field name="name">Dashboard</field>
+        <field name="res_model">wh.3pl.dashboard</field>
+        <field name="view_mode">kanban</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Welcome to your 3PL Command Center!
+            </p>
+        </field>
+    </record>
+</odoo>

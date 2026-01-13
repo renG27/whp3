@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. FORM VIEW INHERIT -->
+    <record id="view_location_form_inherit_3pl" model="ir.ui.view">
+        <field name="name">stock.location.form.inherit.3pl</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            
+            <!-- Ribbon Status (Rak/Bin) -->
+            <xpath expr="//sheet" position="before">
+                <widget name="web_ribbon" title="PARENT RACK" bg_color="bg-primary" 
+                        attrs="{'invisible': [('x_is_rack', '=', False)]}"/>
+                <widget name="web_ribbon" title="STORAGE BIN" bg_color="bg-success" 
+                        attrs="{'invisible': [('x_is_bin', '=', False)]}"/>
+            </xpath>
+
+            <!-- Menambahkan Group 3PL -->
+            <xpath expr="//group[@name='additional_info']" position="after">
+                <group string="3PL Management" name="3pl_config">
+                    <group>
+                        <field name="x_is_rack" widget="boolean_toggle"/>
+                        <field name="x_is_bin" widget="boolean_toggle"/>
+                    </group>
+                    <group>
+                        <!-- FIX UTAMA DI SINI: Ditambahkan force_save="1" -->
+                        <field name="x_renter_id" 
+                               attrs="{'invisible': [('x_is_rack', '=', False)], 'required': [('x_is_rack', '=', True)]}"
+                               options="{'no_create': True}"
+                               force_save="1"/>
+                        
+                        <!-- Field Bin Renter (Readonly) -->
+                        <field name="x_bin_renter_id" 
+                               attrs="{'invisible': [('x_is_bin', '=', False)]}" 
+                               readonly="1" 
+                               force_save="1"
+                               string="Bin Renter"/>
+                    </group>
+                </group>
+
+                <!-- Monitor Kapasitas (Hanya untuk Bin) -->
+                <group string="Capacity Monitor" attrs="{'invisible': [('x_is_bin', '=', False)]}">
+                    <field name="x_max_capacity"/>
+                    <field name="x_current_stock"/>
+                    <field name="x_occupancy_rate" widget="progressbar"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    
+    <!-- 2. SEARCH VIEW INHERIT -->
+    <record id="view_location_search_inherit_3pl" model="ir.ui.view">
+        <field name="name">stock.location.search.inherit.3pl</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='inactive']" position="after">
+                <separator/>
+                <filter string="Is a Rack" name="is_rack" domain="[('x_is_rack', '=', True)]"/>
+                <filter string="Is a Bin" name="is_bin" domain="[('x_is_bin', '=', True)]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Renter" name="groupby_renter" domain="[]" context="{'group_by': 'x_renter_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 3. TREE VIEW (Daftar Rak) -->
+    <record id="view_location_tree_3pl" model="ir.ui.view">
+        <field name="name">stock.location.tree.3pl</field>
+        <field name="model">stock.location</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <tree string="Racks" create="false" edit="false" delete="false" import="false">
+                <field name="complete_name" string="Rack Location" width="30%"/>
+                <field name="x_renter_id" string="Renter"/>
+                
+                <field name="x_child_bin_count" string="Bins" optional="show" width="10%"/>
+                
+                <field name="x_aggr_max_capacity" string="Max Capacity" optional="show" decoration-bf="1"/>
+                <field name="x_aggr_current_stock" string="Used" optional="show"/>
+                
+                <field name="x_aggr_available" string="Available" optional="show" 
+                       decoration-success="x_aggr_available &gt; 0" 
+                       decoration-danger="x_aggr_available == 0" 
+                       decoration-bf="1"/>
+                
+                <field name="usage" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+    
+    <record id="view_report_renter_occupancy_graph" model="ir.ui.view">
+        <field name="name">report.renter.occupancy.graph</field>
+        <field name="model">report.renter.occupancy</field>
+        <field name="arch" type="xml">
+            <graph string="Rack Occupancy" type="bar" sample="1">
+                <field name="renter_id"/>
+                <field name="occupancy_rate" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_report_renter_occupancy_pivot" model="ir.ui.view">
+        <field name="name">report.renter.occupancy.pivot</field>
+        <field name="model">report.renter.occupancy</field>
+        <field name="arch" type="xml">
+            <pivot string="Occupancy Analysis" sample="1">
+                <field name="renter_id" type="row"/>
+                <field name="location_id" type="row"/>
+                <field name="current_stock" type="measure"/>
+                <field name="max_capacity" type="measure"/>
+                <field name="occupancy_rate" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_renter_occupancy_report" model="ir.actions.act_window">
+        <field name="name">Renter Occupancy Analysis</field>
+        <field name="res_model">report.renter.occupancy</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="domain">[]</field>
+        <field name="context">{'group_by': 'renter_id'}</field> 
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No data yet.
+            </p>
+        </field>
+    </record>
+   
+
+</odoo>

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rack_placement_batch_tree" model="ir.ui.view">
+        <field name="name">rack.placement.batch.tree</field>
+        <field name="model">rack.placement.batch</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="state == 'approval'" decoration-info="state == 'process'" decoration-muted="state == 'done'">
+                <field name="name"/>
+                <field name="renter_id"/>
+                <field name="date"/>
+                <field name="state" widget="badge" 
+                       decoration-danger="state == 'approval'" 
+                       decoration-success="state == 'done'" 
+                       decoration-info="state == 'process'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_rack_placement_batch_form" model="ir.ui.view">
+        <field name="name">rack.placement.batch.form</field>
+        <field name="model">rack.placement.batch</field>
+        <field name="arch" type="xml">
+            <form string="Placement Batch">
+                <header>
+                    <button name="action_generate_suggestion" string="Generate Suggestion" type="object" 
+                            class="oe_highlight" states="draft" icon="fa-cogs"/>
+                    
+                    <button name="action_submit" string="Submit for Approval" type="object" 
+                            class="oe_highlight" states="process" icon="fa-paper-plane"/>
+                    
+                    <button name="action_approve" string="Approve &amp; Validate" type="object" 
+                            class="btn-success" states="approval" icon="fa-check-square-o" 
+                            groups="stock.group_stock_manager"/>
+                    
+                    <button name="action_cancel" string="Cancel" type="object" 
+                            states="draft,process,approval" confirm="Are you sure you want to cancel?"/>
+
+                    <button name="action_draft" string="Reset to Draft" type="object" 
+                            states="cancel" class="btn-secondary"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,process,approval,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="renter_id" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="picking_ids" widget="many2many_tags" 
+                                   options="{'no_create': True}"
+                                   attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Placement Lines">
+                            <field name="line_ids" attrs="{'readonly': [('state', 'in', ['done','cancel'])]}">
+                                <tree editable="bottom" decoration-danger="is_deviated == True">
+                                    <field name="product_id" readonly="1"/>
+                                    <field name="qty_original" optional="hide"/>
+                                    <field name="qty_to_place"/>
+                                    <field name="uom_id" readonly="1" string="UoM"/>
+                                    <field name="suggested_bin_id" force_save="1"/>
+                                    
+                                    <field name="actual_bin_id" 
+                                           domain="[('x_is_bin', '=', True), ('x_bin_renter_id', '=', parent.renter_id)]"/>
+                                    
+                                    <field name="is_deviated" invisible="1"/>
+                                    <field name="reason" attrs="{'required': [('is_deviated', '=', True)]}"/>
+
+                                    <button name="action_open_split_wizard" type="object" 
+                                            icon="fa-scissors" title="Split Line" 
+                                            attrs="{'invisible': [('parent.state', '!=', 'process')]}"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_rack_placement_batch_kanban" model="ir.ui.view">
+        <field name="name">rack.placement.batch.kanban</field>
+        <field name="model">rack.placement.batch</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column" quick_create="false">
+                <field name="state"/>
+                <field name="name"/>
+                <field name="renter_id"/>
+                <field name="date"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click oe_kanban_card {{record.state.raw_value == 'approval' ? 'border-danger' : ''}}">
+                            <div class="oe_kanban_content">
+                                <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <field name="name"/>
+                                        </strong>
+                                    </div>
+                                    <div t-if="record.state.raw_value == 'approval'">
+                                        <span class="badge badge-pill badge-danger">NEED ACTION</span>
+                                    </div>
+                                </div>
+                                <div class="o_kanban_record_body">
+                                    <span><i class="fa fa-user"/> <field name="renter_id"/></span><br/>
+                                    <span class="text-muted"><field name="date"/></span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_rack_placement_batch" model="ir.actions.act_window">
+        <field name="name">Placement Batches</field>
+        <field name="res_model">rack.placement.batch</field>
+        <field name="view_mode">kanban,tree,form</field>
+    </record>
+</odoo>

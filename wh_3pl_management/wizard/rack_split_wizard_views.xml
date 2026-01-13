@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rack_split_wizard_form" model="ir.ui.view">
+        <field name="name">rack.split.wizard.form</field>
+        <field name="model">rack.split.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Split Line">
+                <group>
+                    <field name="line_id" readonly="1" options="{'no_open': True}"/>
+                    <field name="current_qty"/>
+                    <field name="split_qty" class="oe_inline" style="font-size: 1.5em; font-weight: bold;"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_split" string="Confirm Split" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

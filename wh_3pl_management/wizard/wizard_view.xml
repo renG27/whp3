@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_owner_wizard_form" model="ir.ui.view">
+        <field name="name">stock.owner.wizard.form</field>
+        <field name="model">stock.owner.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Assign Owner">
+                <!-- 1. Bagian Header / Peringatan -->
+                <!-- Menggunakan class alert Odoo agar tampil dalam kotak rapi -->
+                <div class="alert alert-warning" role="alert" style="margin-bottom: 20px;">
+                    <div class="d-flex align-items-center">
+                        <!-- Icon Peringatan -->
+                        <i class="fa fa-exclamation-triangle fa-3x mr-3" style="margin-right: 15px; opacity: 0.8;"/>
+                        
+                        <div>
+                            <h4 class="alert-heading" style="margin-top: 0; font-weight: bold;">Action Required</h4>
+                            <!-- Menampilkan pesan dari Python di sini tanpa label -->
+                            <field name="message" readonly="1" force_save="1" nolabel="1" style="margin-bottom: 0; background-color: transparent; border: none; font-size: 14px;"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Bagian Input Data -->
+                <!-- Sheet memberikan padding yang pas -->
+                <sheet>
+                    <group>
+                        <field name="picking_id" invisible="1"/>
+                        
+                        <label for="owner_id" string="Select Owner"/>
+                        <div class="o_row">
+                            <field name="owner_id" 
+                                   widget="res_partner_many2one" 
+                                   context="{'res_partner_search_mode': 'customer', 'show_vat': True}"
+                                   options="{'no_create': True, 'no_edit': True}"
+                                   placeholder="Search for an owner..."
+                                   class="oe_inline"
+                                   style="width: 100%;"/>
+                        </div>
+                        <!-- Helper Text -->
+                        <div class="text-muted" style="font-style: italic; font-size: 0.9em; margin-top: 4px;">
+                            * Pemilik barang harus dipilih sebelum validasi dapat dilanjutkan.
+                        </div>
+                    </group>
+                </sheet>
+
+                <!-- 3. Footer Tombol -->
+                <footer>
+                    <button name="action_assign_and_validate" 
+                            string="Confirm Assignment &amp; Validate" 
+                            type="object" 
+                            class="btn-primary" 
+                            icon="fa-check"/>
+                    <button string="Cancel" 
+                            class="btn-secondary" 
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_dashboard_full" model="report.paperformat">
+        <field name="name">Dashboard Full Screen</field>
+        <field name="default" eval="True"/>
+        <field name="format">custom</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_storage_availability_html" model="ir.actions.report">
+        <field name="name">Storage Availability Dashboard</field>
+        <field name="model">storage.report.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">wh_3pl_management.report_storage_template</field>
+        <field name="report_file">wh_3pl_management.report_storage_template</field>
+        <field name="binding_model_id" ref="model_storage_report_wizard"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_dashboard_full"/>
+    </record>
+
+    <template id="report_storage_template">
+        <t t-call="web.html_container">
+            <div class="page" style="width: 100% !important; max-width: 100% !important; font-family: 'Segoe UI', sans-serif;">
+                
+                <div class="row mb-4">
+                    <div class="col-12 text-center">
+                        <h2 style="color: #2c3e50; font-weight: bold; border-bottom: 2px solid #2c3e50; padding-bottom: 15px;">
+                            <i class="fa fa-th-large"/> STORAGE AVAILABILITY DASHBOARD
+                        </h2>
+                    </div>
+                </div>
+
+                <t t-foreach="report_data" t-as="renter">
+                    
+                    <div style="background-color: #2c3e50; color: white; padding: 15px; margin-top: 30px; border-radius: 6px 6px 0 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center;">
+                        
+                        <div style="font-size: 1.2em; font-weight: 600;">
+                            <i class="fa fa-building-o" style="margin-right: 8px;"/> 
+                            <span t-esc="renter['renter_name']"/>
+                        </div>
+
+                        <div style="display: flex; gap: 15px; font-size: 0.9em;">
+                            <div style="background: rgba(255,255,255,0.1); padding: 5px 10px; border-radius: 4px;">
+                                <small style="display:block; color: #bdc3c7;">MAX CAPACITY</small>
+                                <span style="font-weight:bold; font-size:1.1em;" t-esc="renter['summary']['max']" t-options='{"widget": "float", "precision": 0}'/>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.1); padding: 5px 10px; border-radius: 4px;">
+                                <small style="display:block; color: #bdc3c7;">USED</small>
+                                <span style="font-weight:bold; font-size:1.1em; color: #3498db;" t-esc="renter['summary']['used']" t-options='{"widget": "float", "precision": 0}'/>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.1); padding: 5px 10px; border-radius: 4px;">
+                                <small style="display:block; color: #bdc3c7;">FREE</small>
+                                <span style="font-weight:bold; font-size:1.1em;" 
+                                      t-att-style="'color: #e74c3c;' if renter['summary']['free'] &lt; 0 else 'color: #2ecc71;'"
+                                      t-esc="renter['summary']['free']" t-options='{"widget": "float", "precision": 0}'/>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.1); padding: 5px 10px; border-radius: 4px; min-width: 80px; text-align: center;">
+                                <small style="display:block; color: #bdc3c7;">OCCUPANCY</small>
+                                <span style="font-weight:bold; font-size:1.1em;" 
+                                      t-att-style="'color: #e74c3c;' if renter['summary']['occupancy'] >= 100 else 'color: #f1c40f;'"
+                                      t-esc="renter['summary']['occupancy']" t-options='{"widget": "float", "precision": 1}'/>
+                                <span style="font-size:0.8em;">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <table class="table table-bordered table-sm" style="border: 1px solid #dee2e6; width: 100%; margin-bottom: 20px; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                        <thead style="background-color: #f8f9fa; color: #495057;">
+                            <tr>
+                                <th style="width: 20%; vertical-align: middle; border-bottom: 2px solid #dee2e6;">LOCATION (RACK > BIN)</th>
+                                <th style="width: 8%; text-align: center; vertical-align: middle;">MAX</th>
+                                <th style="width: 8%; text-align: center; vertical-align: middle;">USED</th>
+                                <th style="width: 8%; text-align: center; vertical-align: middle;">FREE</th>
+                                <th style="width: 36%; vertical-align: middle;">PRODUCT NAME</th>
+                                <th style="width: 10%; text-align: center; vertical-align: middle;">QTY</th>
+                                <th style="width: 10%; text-align: center; vertical-align: middle;">HISTORY</th>
+                            </tr>
+                        </thead>
+                        
+                        <tbody>
+                            <t t-foreach="renter['locations']" t-as="loc">
+                                <tr t-foreach="loc['products']" t-as="prod" 
+                                    t-att-style="'background-color: #fff5f5;' if loc['free_cap'] &lt; 0 else 'background-color: #ffffff;'">
+                                    
+                                    <t t-if="prod_index == 0">
+                                        <td t-att-rowspan="loc['rowspan']" 
+                                            style="vertical-align: top; background-color: #fff; border-right: 2px solid #e9ecef;">
+                                            
+                                            <div style="color: #6c757d; font-size: 0.85em; margin-bottom: 2px;">
+                                                <i class="fa fa-archive"/> <span t-esc="loc['rack_name']"/>
+                                            </div>
+                                            <div style="font-weight: bold; font-size: 1.2em; color: #343a40; margin-bottom: 5px;">
+                                                <span t-esc="loc['bin_name']"/>
+                                            </div>
+
+                                            <span t-if="loc['free_cap'] &lt; 0" class="badge badge-danger">OVERLOAD</span>
+                                            <span t-elif="loc['free_cap'] == 0" class="badge badge-warning text-white">FULL</span>
+                                            <span t-else="" class="badge badge-success">SAFE</span>
+                                        </td>
+
+                                        <td t-att-rowspan="loc['rowspan']" style="text-align: center; vertical-align: middle; font-size: 1.1em; color: #6c757d;">
+                                            <span t-esc="loc['max_cap']" t-options='{"widget": "float", "precision": 0}'/>
+                                        </td>
+                                        <td t-att-rowspan="loc['rowspan']" style="text-align: center; vertical-align: middle; font-size: 1.1em; color: #007bff;">
+                                            <span t-esc="loc['used_cap']" t-options='{"widget": "float", "precision": 0}'/>
+                                        </td>
+                                        <td t-att-rowspan="loc['rowspan']" style="text-align: center; vertical-align: middle; font-size: 1.2em; font-weight: bold; border-right: 2px solid #e9ecef;">
+                                            <span t-esc="loc['free_cap']" 
+                                                  t-att-style="'color: #dc3545;' if loc['free_cap'] &lt; 0 else 'color: #28a745;'"
+                                                  t-options='{"widget": "float", "precision": 0}'/>
+                                        </td>
+                                    </t>
+
+                                    <td style="vertical-align: middle; padding-left: 10px;">
+                                        <span t-esc="prod['product_name']"/>
+                                    </td>
+                                    <td style="text-align: center; vertical-align: middle; font-weight: 500;">
+                                        <span t-esc="prod['qty']" t-if="prod['qty'] > 0"/>
+                                        <span t-else="" style="color: #adb5bd;">-</span>
+                                    </td>
+                                    <td style="text-align: center; vertical-align: middle;">
+                                        <a t-if="prod['qty'] > 0" t-att-href="prod['history_link']" target="_blank" 
+                                           class="btn btn-sm btn-outline-info" style="border-radius: 20px; font-size: 0.8em;">
+                                            <i class="fa fa-history"/> Check
+                                        </a>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </t>
+                
+                <div class="text-right text-muted mt-5">
+                    <small><i>Data Real-time: <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y %H:%M:%S')"/></i></small>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
